@@ -1,4 +1,3 @@
-
 const express = require("express");
 const cors = require("cors");
 require("dotenv").config();
@@ -6,6 +5,7 @@ require("dotenv").config();
 const pool = require("./src/config/database");
 const categoryRoutes = require("./src/routes/categoryRoutes");
 const userRoutes = require("./src/routes/userRoutes");
+const authRoutes = require("./src/routes/authRoutes");
 
 const app = express();
 
@@ -46,7 +46,9 @@ app.get("/api/health/db", async (req, res) => {
 // API routes
 app.use("/api/categories", categoryRoutes);
 app.use("/api/users", userRoutes);
+app.use("/api/auth", authRoutes);
 
+// Start server
 app.listen(PORT, () => {
     console.log(`FixNear server running on port ${PORT}`);
 });
