@@ -4,6 +4,7 @@ import Landing from '../pages/Landing';
 import Login from '../pages/Login';
 import Register from '../pages/Register';
 import Dashboard from '../pages/Dashboard';
+import TermsAndConditions from '../pages/TermsAndConditions';
 
 function AppRoutes() {
     return (
@@ -14,6 +15,7 @@ function AppRoutes() {
                 <Route path="/register" element={<Register />} />
                 <Route path="/dashboard" element={<Dashboard />} />
                 <Route path="/change-password" element={<ChangePassword />} />
+                <Route path="/terms" element={<TermsAndConditions />} />
             </Routes>
         </BrowserRouter>
     );

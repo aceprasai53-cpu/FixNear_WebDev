@@ -79,9 +79,12 @@ function Register() {
                 {error && <p className="auth-error">{error}</p>}
                 {success && <p className="auth-success">{success}</p>}
 
-                <p className="auth-footer">
-                    Already have an account? <Link to="/login">Login</Link>
-                </p>
+               <p className="auth-footer">
+    By creating an account, you agree to our{' '}
+    <Link to="/terms">Terms and Conditions</Link>
+    <br />
+    Already have an account? <Link to="/login">Login</Link>
+</p>
 
                 <Link to="/" className="back-home">
                     Back to Home
