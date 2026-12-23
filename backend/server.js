@@ -5,6 +5,7 @@ require("dotenv").config();
 
 const pool = require("./src/config/database");
 const categoryRoutes = require("./src/routes/categoryRoutes");
+const userRoutes = require("./src/routes/userRoutes");
 
 const app = express();
 
@@ -13,7 +14,7 @@ app.use(express.json());
 
 const PORT = process.env.PORT || 5000;
 
-// Backend test route
+// Backend test
 app.get("/", (req, res) => {
     res.json({
         success: true,
@@ -42,8 +43,9 @@ app.get("/api/health/db", async (req, res) => {
     }
 });
 
-// Category routes
+// API routes
 app.use("/api/categories", categoryRoutes);
+app.use("/api/users", userRoutes);
 
 app.listen(PORT, () => {
     console.log(`FixNear server running on port ${PORT}`);
