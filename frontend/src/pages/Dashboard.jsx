@@ -61,8 +61,8 @@ function Dashboard() {
                         <span>Account Created</span>
                         <h3>
                             {user.created_at
-                                ? new Date(user.created_at).toLocaleDateString()
-                                : 'Not available'}
+                        ? new Date(user.created_at).toLocaleString()
+                        : 'Not available'}
                         </h3>
                     </div>
                 </div>
