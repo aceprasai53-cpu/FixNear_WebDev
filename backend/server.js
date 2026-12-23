@@ -1,6 +1,10 @@
+
 const express = require("express");
 const cors = require("cors");
 require("dotenv").config();
+
+const pool = require("./src/config/database");
+const categoryRoutes = require("./src/routes/categoryRoutes");
 
 const app = express();
 
@@ -9,12 +13,37 @@ app.use(express.json());
 
 const PORT = process.env.PORT || 5000;
 
+// Backend test route
 app.get("/", (req, res) => {
     res.json({
         success: true,
         message: "FixNear backend is running!"
     });
 });
+
+// Database connection test
+app.get("/api/health/db", async (req, res) => {
+    try {
+        const result = await pool.query(
+            "SELECT current_database() AS database, NOW() AS time"
+        );
+
+        res.json({
+            success: true,
+            message: "Database connected successfully!",
+            data: result.rows[0]
+        });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({
+            success: false,
+            message: "Database connection failed"
+        });
+    }
+});
+
+// Category routes
+app.use("/api/categories", categoryRoutes);
 
 app.listen(PORT, () => {
     console.log(`FixNear server running on port ${PORT}`);
