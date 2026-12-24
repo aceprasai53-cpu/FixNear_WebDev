@@ -10,6 +10,7 @@ const authRoutes = require("./src/routes/authRoutes");
 const reportRoutes = require("./src/routes/reportRoutes");
 const { protect } = require("./src/middleware/authMiddleware");
 const commentRoutes = require("./src/routes/commentRoutes");
+const resolutionRoutes = require("./src/routes/resolutionRoutes");
 
 const app = express();
 
@@ -53,6 +54,7 @@ app.use("/api/users", userRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/reports", reportRoutes);
 app.use("/api/comments", commentRoutes);
+app.use("/api/resolutions", resolutionRoutes);
 
 // Protected route test
 app.get("/api/auth/profile", protect, (req, res) => {
