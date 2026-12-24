@@ -1,3 +1,4 @@
+
 const express = require("express");
 const cors = require("cors");
 require("dotenv").config();
@@ -6,6 +7,7 @@ const pool = require("./src/config/database");
 const categoryRoutes = require("./src/routes/categoryRoutes");
 const userRoutes = require("./src/routes/userRoutes");
 const authRoutes = require("./src/routes/authRoutes");
+const reportRoutes = require("./src/routes/reportRoutes");
 const { protect } = require("./src/middleware/authMiddleware");
 
 const app = express();
@@ -48,6 +50,7 @@ app.get("/api/health/db", async (req, res) => {
 app.use("/api/categories", categoryRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/auth", authRoutes);
+app.use("/api/reports", reportRoutes);
 
 // Protected route test
 app.get("/api/auth/profile", protect, (req, res) => {
