@@ -10,10 +10,11 @@ const {
 } = require("../controllers/resolutionController");
 
 const { protect, adminOnly } = require("../middleware/authMiddleware");
+const upload = require("../middleware/uploadMiddleware");
 
-// Admin-only operations
-router.post("/", protect, adminOnly, createResolution);
-router.put("/:id", protect, adminOnly, updateResolution);
+// Admin-only operations with proof photo upload
+router.post("/", protect, adminOnly, upload.single("proof_photo"), createResolution);
+router.put("/:id", protect, adminOnly, upload.single("proof_photo"), updateResolution);
 router.delete("/:id", protect, adminOnly, deleteResolution);
 
 // Logged-in users can view resolution updates
