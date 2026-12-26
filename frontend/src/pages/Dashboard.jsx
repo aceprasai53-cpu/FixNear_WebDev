@@ -75,9 +75,15 @@ function Dashboard() {
                         problem? Submit a report and help improve your area.
                     </p>
 
-                    <Link to="/report-problem" className="primary-button">
-                        Report a Problem
-                    </Link>
+                    <div className="dashboard-action-links">
+    <Link to="/report-problem" className="primary-button">
+        Report a Problem
+    </Link>
+
+    <Link to="/explore-reports" className="explore-dashboard-button">
+        Explore Reports
+    </Link>
+</div>
                 </div>
             </main>
         </div>
