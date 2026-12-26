@@ -1,10 +1,13 @@
-import ChangePassword from '../pages/ChangePassword';
+
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
+
 import Landing from '../pages/Landing';
 import Login from '../pages/Login';
 import Register from '../pages/Register';
 import Dashboard from '../pages/Dashboard';
+import ChangePassword from '../pages/ChangePassword';
 import TermsAndConditions from '../pages/TermsAndConditions';
+import ReportProblem from '../pages/ReportProblem';
 
 function AppRoutes() {
     return (
@@ -16,6 +19,7 @@ function AppRoutes() {
                 <Route path="/dashboard" element={<Dashboard />} />
                 <Route path="/change-password" element={<ChangePassword />} />
                 <Route path="/terms" element={<TermsAndConditions />} />
+                <Route path="/report-problem" element={<ReportProblem />} />
             </Routes>
         </BrowserRouter>
     );

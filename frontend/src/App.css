@@ -903,3 +903,353 @@ a {
     line-height: 1.2;
     text-decoration: none;
 }
+
+/* Report Problem Page */
+
+.report-form-card {
+    width: 100%;
+    max-width: 850px;
+    margin-top: 35px;
+    padding: 35px;
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    box-shadow: 0 8px 25px rgba(23, 59, 103, 0.05);
+}
+
+.report-form-card form {
+    display: flex;
+    flex-direction: column;
+}
+
+.report-form-card label {
+    margin: 18px 0 8px;
+    color: #334155;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.report-form-card input,
+.report-form-card select,
+.report-form-card textarea {
+    width: 100%;
+    padding: 13px 14px;
+    border: 1px solid #CBD5E1;
+    border-radius: 8px;
+    background: #FFFFFF;
+    color: #1E293B;
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+}
+
+.report-form-card textarea {
+    resize: vertical;
+    line-height: 1.6;
+}
+
+.report-form-card input:focus,
+.report-form-card select:focus,
+.report-form-card textarea:focus {
+    border-color: #159A80;
+    box-shadow: 0 0 0 3px rgba(21, 154, 128, 0.12);
+}
+
+.report-form-card input[type="file"] {
+    padding: 10px;
+    cursor: pointer;
+}
+
+.report-file-help {
+    margin-top: 8px;
+    color: #64748B;
+    font-size: 12px;
+}
+
+@media (max-width: 600px) {
+    .report-form-card {
+        padding: 22px 17px;
+    }
+}
+
+/* Report Problem - Figma inspired layout */
+
+.report-page-content {
+    max-width: 1150px;
+    width: 100%;
+    margin: 0 auto;
+}
+
+.report-page-heading {
+    margin-bottom: 30px;
+}
+
+.report-page-heading h1 {
+    margin-top: 10px;
+}
+
+.report-form-card {
+    max-width: 950px;
+    padding: 38px;
+    margin-top: 25px;
+}
+
+.report-form-section {
+    padding: 10px 0 32px;
+    margin-bottom: 28px;
+    border-bottom: 1px solid #E2E8F0;
+}
+
+.report-section-heading {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 25px;
+}
+
+.report-section-number {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #E5F5F1;
+    color: #117B67;
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.report-section-heading h2 {
+    color: #173B67;
+    font-size: 21px;
+    font-weight: 750;
+    margin: 0 0 5px;
+    letter-spacing: 0;
+}
+
+.report-section-heading p,
+.map-section-heading p {
+    color: #64748B;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.report-form-card small {
+    margin-top: -12px;
+    color: #64748B;
+    font-size: 12px;
+}
+
+.report-form-section > label:not(.photo-upload-area),
+.map-section-heading label {
+    display: block;
+    margin: 20px 0 8px;
+    color: #334155;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.report-form-section input,
+.report-form-section select,
+.report-form-section textarea {
+    width: 100%;
+    padding: 14px 15px;
+    border: 1px solid #CBD5E1;
+    border-radius: 8px;
+    background: #FFFFFF;
+    color: #1E293B;
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+}
+
+.report-form-section input,
+.report-form-section select {
+    min-height: 48px;
+}
+
+.report-form-section textarea {
+    resize: vertical;
+    line-height: 1.7;
+}
+
+.report-form-section input:focus,
+.report-form-section select:focus,
+.report-form-section textarea:focus {
+    border-color: #159A80;
+    box-shadow: 0 0 0 3px rgba(21, 154, 128, 0.12);
+}
+
+.map-section-heading {
+    margin-top: 25px;
+}
+
+.map-section-heading p {
+    margin-bottom: 12px;
+}
+
+.location-picker {
+    width: 100%;
+    height: 320px;
+    margin-top: 12px;
+    overflow: hidden;
+    border: 1px solid #CBD5E1;
+    border-radius: 10px;
+    background: #EAF1E9;
+}
+
+.location-picker .leaflet-container {
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    font-family: inherit;
+}
+
+.selected-location {
+    margin-top: 12px;
+    padding: 11px 13px;
+    border-radius: 7px;
+    background: #E5F5F1;
+    color: #117B67;
+    font-size: 13px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.location-button {
+    margin-top: 15px;
+    padding: 12px 18px;
+    border: 1px solid #159A80;
+    border-radius: 7px;
+    background: #FFFFFF;
+    color: #117B67;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.location-button:hover {
+    background: #E5F5F1;
+}
+
+.location-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.report-form-section input.photo-file-input {
+    display: none;
+}
+
+.photo-upload-area {
+    min-height: 155px;
+    padding: 25px;
+    margin-top: 15px;
+    border: 2px dashed #A8C3D5;
+    border-radius: 10px;
+    background: #F8FAFC;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    text-align: center;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.photo-upload-area:hover {
+    border-color: #159A80;
+    background: #F0FAF7;
+}
+
+.photo-upload-icon {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #E5F5F1;
+    color: #159A80;
+    font-size: 27px;
+    font-weight: 500;
+}
+
+.photo-upload-area strong {
+    color: #173B67;
+    font-size: 14px;
+}
+
+.photo-upload-area > span:last-child {
+    color: #64748B;
+    font-size: 12px;
+}
+
+.selected-photo {
+    margin-top: 12px;
+    color: #117B67;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.report-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 13px;
+}
+
+.report-form-actions .auth-submit {
+    width: auto;
+    min-width: 155px;
+    margin: 0;
+}
+
+.report-cancel-button {
+    padding: 13px 22px;
+    border: 1px solid #CBD5E1;
+    border-radius: 8px;
+    background: #FFFFFF;
+    color: #475569;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.report-cancel-button:hover {
+    background: #F1F5F9;
+}
+
+@media (max-width: 700px) {
+    .report-page-content {
+        padding: 35px 16px;
+    }
+
+    .report-form-card {
+        padding: 23px 17px;
+    }
+
+    .report-section-heading h2 {
+        font-size: 19px;
+    }
+
+    .location-picker {
+        height: 260px;
+    }
+
+    .report-form-actions {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+
+    .report-form-actions .auth-submit,
+    .report-cancel-button {
+        width: 100%;
+    }
+}

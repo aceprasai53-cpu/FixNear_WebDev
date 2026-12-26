@@ -61,20 +61,22 @@ function Dashboard() {
                         <span>Account Created</span>
                         <h3>
                             {user.created_at
-                        ? new Date(user.created_at).toLocaleString()
-                        : 'Not available'}
+                                ? new Date(user.created_at).toLocaleString()
+                                : 'Not available'}
                         </h3>
                     </div>
                 </div>
 
                 <div className="dashboard-welcome-card">
                     <h2>Make your community better.</h2>
+
                     <p>
-                        Soon, you will be able to report local problems
-                        and track their resolution from here.
+                        Found a pothole, drainage issue or another local
+                        problem? Submit a report and help improve your area.
                     </p>
-                    <Link to="/" className="primary-button">
-                        Back to Home
+
+                    <Link to="/report-problem" className="primary-button">
+                        Report a Problem
                     </Link>
                 </div>
             </main>
