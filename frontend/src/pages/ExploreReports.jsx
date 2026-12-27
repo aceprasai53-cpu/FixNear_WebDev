@@ -8,8 +8,15 @@ const API_BASE_URL = 'http://localhost:5000';
 function formatDate(dateValue) {
     if (!dateValue) return 'Date not available';
 
-    return new Date(`${dateValue}`.slice(0, 10) + 'T00:00:00')
-        .toLocaleDateString();
+    const value = String(dateValue);
+
+    const date = /^\d{4}-\d{2}-\d{2}$/.test(value)
+        ? new Date(`${value}T00:00:00`)
+        : new Date(value);
+
+    return Number.isNaN(date.getTime())
+        ? 'Date not available'
+        : date.toLocaleDateString();
 }
 
 function ExploreReports() {
@@ -17,6 +24,7 @@ function ExploreReports() {
 
     const [reports, setReports] = useState([]);
     const [categories, setCategories] = useState([]);
+
     const [search, setSearch] = useState('');
     const [selectedCategory, setSelectedCategory] = useState('all');
     const [selectedStatus, setSelectedStatus] = useState('all');
@@ -102,7 +110,9 @@ function ExploreReports() {
     return (
         <div className="dashboard-page">
             <header className="dashboard-header">
-                <Link to="/" className="auth-brand">FixNear</Link>
+                <Link to="/" className="auth-brand">
+                    FixNear
+                </Link>
 
                 <div className="explore-header-actions">
                     <Link to="/dashboard" className="dashboard-logout">
@@ -118,6 +128,7 @@ function ExploreReports() {
             <main className="explore-page-content">
                 <div className="explore-heading">
                     <p className="section-tag">COMMUNITY REPORTS</p>
+
                     <h1>Explore Reports</h1>
 
                     <p>
@@ -128,7 +139,9 @@ function ExploreReports() {
 
                 <section className="explore-filter-panel">
                     <div className="explore-search">
-                        <label htmlFor="report-search">Search reports</label>
+                        <label htmlFor="report-search">
+                            Search reports
+                        </label>
 
                         <input
                             id="report-search"
@@ -140,17 +153,24 @@ function ExploreReports() {
                     </div>
 
                     <div className="explore-filter">
-                        <label htmlFor="category-filter">Category</label>
+                        <label htmlFor="category-filter">
+                            Category
+                        </label>
 
                         <select
                             id="category-filter"
                             value={selectedCategory}
-                            onChange={(e) => setSelectedCategory(e.target.value)}
+                            onChange={(e) =>
+                                setSelectedCategory(e.target.value)
+                            }
                         >
                             <option value="all">All categories</option>
 
                             {categories.map((category) => (
-                                <option key={category.id} value={category.id}>
+                                <option
+                                    key={category.id}
+                                    value={category.id}
+                                >
                                     {category.name}
                                 </option>
                             ))}
@@ -158,12 +178,16 @@ function ExploreReports() {
                     </div>
 
                     <div className="explore-filter">
-                        <label htmlFor="status-filter">Status</label>
+                        <label htmlFor="status-filter">
+                            Status
+                        </label>
 
                         <select
                             id="status-filter"
                             value={selectedStatus}
-                            onChange={(e) => setSelectedStatus(e.target.value)}
+                            onChange={(e) =>
+                                setSelectedStatus(e.target.value)
+                            }
                         >
                             <option value="all">All statuses</option>
                             <option value="pending">Pending</option>
@@ -175,15 +199,22 @@ function ExploreReports() {
 
                 <div className="explore-results-heading">
                     <h2>Community Reports</h2>
-                    <span>{filteredReports.length} reports found</span>
+
+                    <span>
+                        {filteredReports.length} reports found
+                    </span>
                 </div>
 
                 {loading && (
-                    <p className="explore-message">Loading reports...</p>
+                    <p className="explore-message">
+                        Loading reports...
+                    </p>
                 )}
 
                 {!loading && error && (
-                    <div className="auth-error">{error}</div>
+                    <div className="auth-error">
+                        {error}
+                    </div>
                 )}
 
                 {!loading && !error && filteredReports.length === 0 && (
@@ -200,8 +231,15 @@ function ExploreReports() {
                         {filteredReports.map((report) => {
                             const photo = report.attachments?.[0];
 
+                            const hasLocation =
+                                report.latitude != null &&
+                                report.longitude != null;
+
                             return (
-                                <article className="explore-report-card" key={report.id}>
+                                <article
+                                    className="explore-report-card"
+                                    key={report.id}
+                                >
                                     {photo?.file_path ? (
                                         <img
                                             className="explore-report-image"
@@ -220,7 +258,9 @@ function ExploreReports() {
                                                 {report.category_name || 'Uncategorized'}
                                             </span>
 
-                                            <span className={`report-status ${getStatusClass(report.status)}`}>
+                                            <span
+                                                className={`report-status ${getStatusClass(report.status)}`}
+                                            >
                                                 {getStatusLabel(report.status)}
                                             </span>
                                         </div>
@@ -237,7 +277,9 @@ function ExploreReports() {
                                             </span>
 
                                             <span>
-                                                Reported: {formatDate(report.reported_date || report.created_at)}
+                                                Reported: {formatDate(
+                                                    report.reported_date || report.created_at
+                                                )}
                                             </span>
                                         </div>
 
@@ -245,10 +287,8 @@ function ExploreReports() {
                                             Submitted by: {report.user_name || 'Community member'}
                                         </p>
 
-                                        {report.latitude !== null &&
-                                            report.latitude !== undefined &&
-                                            report.longitude !== null &&
-                                            report.longitude !== undefined && (
+                                        <div className="explore-report-links">
+                                            {hasLocation ? (
                                                 <a
                                                     className="explore-map-link"
                                                     href={`https://www.openstreetmap.org/?mlat=${report.latitude}&mlon=${report.longitude}#map=16/${report.latitude}/${report.longitude}`}
@@ -257,7 +297,17 @@ function ExploreReports() {
                                                 >
                                                     View location on map
                                                 </a>
+                                            ) : (
+                                                <span></span>
                                             )}
+
+                                            <Link
+                                                to={`/reports/${report.id}`}
+                                                className="explore-view-details"
+                                            >
+                                                View Details →
+                                            </Link>
+                                        </div>
                                     </div>
                                 </article>
                             );

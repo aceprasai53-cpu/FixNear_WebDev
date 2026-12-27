@@ -71,3 +71,53 @@ export const createReport = async (reportData) => {
 
     return result;
 };
+
+// Update existing report
+export const updateReport = async (reportId, reportData) => {
+    const token = localStorage.getItem('token');
+
+    const response = await fetch(`${API_URL}/reports/${reportId}`, {
+        method: 'PUT',
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+            category_id: reportData.category_id,
+            title: reportData.title,
+            address: reportData.address,
+            description: reportData.description,
+            reported_date: reportData.reported_date,
+            latitude: reportData.latitude,
+            longitude: reportData.longitude,
+        }),
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+        throw new Error(result.message || 'Failed to update report');
+    }
+
+    return result;
+};
+
+// Delete existing report
+export const deleteReport = async (reportId) => {
+    const token = localStorage.getItem('token');
+
+    const response = await fetch(`${API_URL}/reports/${reportId}`, {
+        method: 'DELETE',
+        headers: {
+            Authorization: `Bearer ${token}`,
+        },
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+        throw new Error(result.message || 'Failed to delete report');
+    }
+
+    return result;
+};

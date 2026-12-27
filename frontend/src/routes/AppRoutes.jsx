@@ -9,6 +9,7 @@ import ChangePassword from '../pages/ChangePassword';
 import TermsAndConditions from '../pages/TermsAndConditions';
 import ReportProblem from '../pages/ReportProblem';
 import ExploreReports from '../pages/ExploreReports';
+import ReportDetails from '../pages/ReportDetails';
 
 function AppRoutes() {
     return (
@@ -22,6 +23,7 @@ function AppRoutes() {
                 <Route path="/terms" element={<TermsAndConditions />} />
                 <Route path="/report-problem" element={<ReportProblem />} />
                 <Route path="/explore-reports" element={<ExploreReports />} />
+                <Route path="/reports/:id" element={<ReportDetails />} />
             </Routes>
         </BrowserRouter>
     );
