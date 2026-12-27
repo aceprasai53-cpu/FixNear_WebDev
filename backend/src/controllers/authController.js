@@ -47,7 +47,7 @@ const loginUser = async (req, res) => {
             { expiresIn: "1d" }
         );
 
-        res.status(200).json({
+        return res.status(200).json({
             success: true,
             message: "Login successful",
             data: {
@@ -55,14 +55,16 @@ const loginUser = async (req, res) => {
                 full_name: user.full_name,
                 email: user.email,
                 role: user.role,
-                created_at: user.created_at
+                created_at: user.created_at,
+                profile_picture: user.profile_picture
             },
             token
         });
 
     } catch (error) {
         console.error(error);
-        res.status(500).json({
+
+        return res.status(500).json({
             success: false,
             message: "Login failed"
         });
@@ -120,14 +122,15 @@ const changePassword = async (req, res) => {
             [hashedPassword, userId]
         );
 
-        res.status(200).json({
+        return res.status(200).json({
             success: true,
             message: "Password changed successfully"
         });
 
     } catch (error) {
         console.error(error);
-        res.status(500).json({
+
+        return res.status(500).json({
             success: false,
             message: "Password change failed"
         });

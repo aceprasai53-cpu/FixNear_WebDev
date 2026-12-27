@@ -14,16 +14,41 @@ const registerUser = async (req, res) => {
             });
         }
 
-        if (password.length < 8) {
+        if (!req.file) {
             return res.status(400).json({
                 success: false,
-                message: "Password must be at least 8 characters long"
+                message: "Profile picture is required"
             });
         }
 
+        if (full_name.trim().length < 3) {
+            return res.status(400).json({
+                success: false,
+                message: "Full name must contain at least 3 characters"
+            });
+        }
+
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+        if (!emailRegex.test(email.trim())) {
+            return res.status(400).json({
+                success: false,
+                message: "Please enter a valid email address"
+            });
+        }
+
+        if (password.length < 12) {
+            return res.status(400).json({
+                success: false,
+                message: "Password must be at least 12 characters long"
+            });
+        }
+
+        const normalizedEmail = email.toLowerCase().trim();
+
         const existingUser = await pool.query(
             "SELECT id FROM users WHERE email = $1",
-            [email.toLowerCase().trim()]
+            [normalizedEmail]
         );
 
         if (existingUser.rows.length > 0) {
@@ -34,32 +59,83 @@ const registerUser = async (req, res) => {
         }
 
         const hashedPassword = await bcrypt.hash(password, 10);
+        const profilePicturePath = `uploads/${req.file.filename}`;
 
         const result = await pool.query(
-            `INSERT INTO users (full_name, email, password)
-             VALUES ($1, $2, $3)
-             RETURNING id, full_name, email, role, created_at`,
+            `INSERT INTO users
+                (full_name, email, password, profile_picture)
+             VALUES ($1, $2, $3, $4)
+             RETURNING id, full_name, email, role, created_at, profile_picture`,
             [
                 full_name.trim(),
-                email.toLowerCase().trim(),
-                hashedPassword
+                normalizedEmail,
+                hashedPassword,
+                profilePicturePath
             ]
         );
 
-        res.status(201).json({
+        return res.status(201).json({
             success: true,
             message: "User registered successfully",
             data: result.rows[0]
         });
 
     } catch (error) {
-        console.error(error);
+        console.error("Registration error:", error);
 
-        res.status(500).json({
+        return res.status(500).json({
             success: false,
             message: "Registration failed"
         });
     }
 };
 
-module.exports = { registerUser };
+// Update logged-in user's profile picture
+const updateProfilePicture = async (req, res) => {
+    try {
+        const userId = req.user.id;
+
+        if (!req.file) {
+            return res.status(400).json({
+                success: false,
+                message: "Please select a profile picture"
+            });
+        }
+
+        const profilePicturePath = `uploads/${req.file.filename}`;
+
+        const result = await pool.query(
+            `UPDATE users
+             SET profile_picture = $1
+             WHERE id = $2
+             RETURNING id, full_name, email, role, created_at, profile_picture`,
+            [profilePicturePath, userId]
+        );
+
+        if (result.rows.length === 0) {
+            return res.status(404).json({
+                success: false,
+                message: "User not found"
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: "Profile picture updated successfully",
+            data: result.rows[0]
+        });
+
+    } catch (error) {
+        console.error("Profile picture update error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Profile picture update failed"
+        });
+    }
+};
+
+module.exports = {
+    registerUser,
+    updateProfilePicture
+};

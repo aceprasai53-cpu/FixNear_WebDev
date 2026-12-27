@@ -7,6 +7,7 @@ function Register() {
     const [fullName, setFullName] = useState('');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
+    const [profilePicture, setProfilePicture] = useState(null);
     const [error, setError] = useState('');
     const [success, setSuccess] = useState('');
     const [loading, setLoading] = useState(false);
@@ -32,13 +33,31 @@ function Register() {
             return;
         }
 
+        if (!profilePicture) {
+            setError('Please upload your profile picture.');
+            return;
+        }
+
+        const allowedTypes = ['image/jpeg', 'image/png'];
+
+        if (!allowedTypes.includes(profilePicture.type)) {
+            setError('Only JPG and PNG images are allowed.');
+            return;
+        }
+
+        if (profilePicture.size > 10 * 1024 * 1024) {
+            setError('Profile picture must be smaller than 10 MB.');
+            return;
+        }
+
         setLoading(true);
 
         try {
             const result = await registerUser(
                 fullName.trim(),
                 email.trim(),
-                password
+                password,
+                profilePicture
             );
 
             setSuccess(result.message || 'Account created successfully!');
@@ -46,6 +65,9 @@ function Register() {
             setFullName('');
             setEmail('');
             setPassword('');
+            setProfilePicture(null);
+
+            e.target.reset();
         } catch (err) {
             setError(err.message);
         } finally {
@@ -89,6 +111,19 @@ function Register() {
                         onChange={(e) => setPassword(e.target.value)}
                         required
                         minLength={12}
+                    />
+
+                    <label className="profile-upload-label">
+                        Profile Picture (Required)
+                    </label>
+
+                    <input
+                        type="file"
+                        accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+                        onChange={(e) =>
+                            setProfilePicture(e.target.files[0] || null)
+                        }
+                        required
                     />
 
                     <button
