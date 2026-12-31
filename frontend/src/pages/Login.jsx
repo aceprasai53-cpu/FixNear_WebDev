@@ -23,7 +23,11 @@ function Login() {
             localStorage.setItem('token', result.token);
             localStorage.setItem('user', JSON.stringify(result.data));
 
-            navigate('/dashboard');
+            if (result.data.role === 'admin') {
+                navigate('/admin-dashboard');
+            } else {
+                navigate('/dashboard');
+            }
         } catch (err) {
             setError(err.message);
         } finally {

@@ -5,6 +5,7 @@ import Landing from '../pages/Landing';
 import Login from '../pages/Login';
 import Register from '../pages/Register';
 import Dashboard from '../pages/Dashboard';
+import AdminDashboard from '../pages/AdminDashboard';
 import ChangePassword from '../pages/ChangePassword';
 import TermsAndConditions from '../pages/TermsAndConditions';
 import ReportProblem from '../pages/ReportProblem';
@@ -19,6 +20,7 @@ function AppRoutes() {
                 <Route path="/login" element={<Login />} />
                 <Route path="/register" element={<Register />} />
                 <Route path="/dashboard" element={<Dashboard />} />
+                <Route path="/admin-dashboard" element={<AdminDashboard />} />
                 <Route path="/change-password" element={<ChangePassword />} />
                 <Route path="/terms" element={<TermsAndConditions />} />
                 <Route path="/report-problem" element={<ReportProblem />} />
