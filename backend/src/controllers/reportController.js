@@ -152,7 +152,6 @@ const createReport = async (req, res) => {
 
         const report = result.rows[0];
 
-        // Save photo details if a photo was uploaded
         if (req.file) {
             await client.query(
                 `INSERT INTO attachments
@@ -238,7 +237,7 @@ const getReports = async (req, res) => {
     }
 };
 
-// UPDATE report (owner only)
+// UPDATE report (owner or admin)
 const updateReport = async (req, res) => {
     try {
         const { id } = req.params;
@@ -254,6 +253,7 @@ const updateReport = async (req, res) => {
         } = req.body;
 
         const user_id = req.user.id;
+        const user_role = req.user.role;
 
         if (
             !Number.isInteger(Number(id)) ||
@@ -318,7 +318,8 @@ const updateReport = async (req, res) => {
                  latitude = COALESCE($6::numeric, latitude),
                  longitude = COALESCE($7::numeric, longitude),
                  updated_at = CURRENT_TIMESTAMP
-             WHERE id = $8 AND user_id = $9
+             WHERE id = $8
+               AND ($9 = 'admin' OR user_id = $10)
              RETURNING *`,
             [
                 category_id,
@@ -329,6 +330,7 @@ const updateReport = async (req, res) => {
                 latitudeResult.value,
                 longitudeResult.value,
                 id,
+                user_role,
                 user_id
             ]
         );
@@ -356,11 +358,12 @@ const updateReport = async (req, res) => {
     }
 };
 
-// DELETE report (owner only)
+// DELETE report (owner or admin)
 const deleteReport = async (req, res) => {
     try {
         const { id } = req.params;
         const user_id = req.user.id;
+        const user_role = req.user.role;
 
         if (!Number.isInteger(Number(id)) || Number(id) <= 0) {
             return res.status(400).json({
@@ -371,9 +374,10 @@ const deleteReport = async (req, res) => {
 
         const result = await pool.query(
             `DELETE FROM reports
-             WHERE id = $1 AND user_id = $2
+             WHERE id = $1
+               AND ($2 = 'admin' OR user_id = $3)
              RETURNING *`,
-            [id, user_id]
+            [id, user_role, user_id]
         );
 
         if (result.rows.length === 0) {

@@ -9,9 +9,17 @@ const {
     deleteCategory
 } = require("../controllers/categoryController");
 
-router.post("/", createCategory);
+const {
+    protect,
+    adminOnly
+} = require("../middleware/authMiddleware");
+
+// Anyone can view categories
 router.get("/", getCategories);
-router.put("/:id", updateCategory);
-router.delete("/:id", deleteCategory);
+
+// Only admins can manage categories
+router.post("/", protect, adminOnly, createCategory);
+router.put("/:id", protect, adminOnly, updateCategory);
+router.delete("/:id", protect, adminOnly, deleteCategory);
 
 module.exports = router;
