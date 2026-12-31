@@ -10,22 +10,16 @@ function Landing() {
 
     return (
         <div className="landing-page">
-            <header className="landing-header">
-                <a href="#home" className="brand">FixNear</a>
+           <header className="landing-header">
+    <a href="/" className="brand">FixNear</a>
 
-                <nav>
-                    <a href="#home">Home</a>
-                    <a href="#categories">Categories</a>
-                    <a href="#how-it-works">How It Works</a>
-                    <a href="#about">About</a>
-                </nav>
-
-                <div className="header-actions">
-                    <a href="/login" className="login-link">Login</a>
-                    <a href="/register" className="signup-button">Register</a>
-                </div>
-            </header>
-
+    <nav className="dashboard-navigation">
+        <a href="/" className="dashboard-active-link">Home</a>
+        <a href="/explore-reports">Explore Reports</a>
+        <a href="/report-problem">Report a Problem</a>
+        <a href="/dashboard">My Dashboard</a>
+    </nav>
+</header>
             <main>
                 <section className="hero-section" id="home">
                     <div className="hero-content">

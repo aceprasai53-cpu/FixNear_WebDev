@@ -192,12 +192,17 @@ function ReportProblem() {
     return (
         <div className="dashboard-page">
             <header className="dashboard-header">
-                <Link to="/" className="auth-brand">FixNear</Link>
+    <Link to="/" className="auth-brand">FixNear</Link>
 
-                <Link to="/dashboard" className="dashboard-logout">
-                    Dashboard
-                </Link>
-            </header>
+    <nav className="dashboard-navigation">
+        <Link to="/">Home</Link>
+        <Link to="/explore-reports">Explore Reports</Link>
+        <Link to="/report-problem" className="dashboard-active-link">
+            Report a Problem
+        </Link>
+        <Link to="/dashboard">My Dashboard</Link>
+    </nav>
+</header>
 
             <main className="dashboard-content report-page-content">
                 <div className="report-page-heading">

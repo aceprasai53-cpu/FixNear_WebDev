@@ -208,36 +208,27 @@ function ExploreReports() {
 
             {/* HEADER */}
 
-            <header className="dashboard-header">
+<header className="dashboard-header">
+    <Link to="/" className="auth-brand">
+        FixNear
+    </Link>
 
-                <Link to="/" className="auth-brand">
-                    FixNear
-                </Link>
+    <nav className="dashboard-navigation">
+        <Link to="/">Home</Link>
 
-                <nav className="explore-nav-links">
-                    <Link to="/">Home</Link>
-                    <Link to="/report-problem">Report a Problem</Link>
-                    <Link
-                        to="/explore-reports"
-                        className="explore-active-nav"
-                    >
-                        Explore Reports
-                    </Link>
-                    <Link to="/dashboard">My Dashboard</Link>
-                </nav>
+        <Link to="/explore-reports" className="dashboard-active-link">
+            Explore Reports
+        </Link>
 
-                <div className="explore-header-actions">
+        <Link to="/report-problem">
+            Report a Problem
+        </Link>
 
-                    <Link
-                        to="/report-problem"
-                        className="primary-button"
-                    >
-                        Report an Issue
-                    </Link>
-
-                </div>
-
-            </header>
+        <Link to="/dashboard">
+            My Dashboard
+        </Link>
+    </nav>
+</header>
 
             <main className="explore-page-content">
 

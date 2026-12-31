@@ -1,28 +1,33 @@
 
-import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { updateProfilePicture } from '../api/auth';
 import { getReports, deleteReport } from '../api/reports';
 
+const API_BASE_URL = 'http://localhost:5000';
+
 function Dashboard() {
+    const navigate = useNavigate();
+
     const [user, setUser] = useState(() =>
         JSON.parse(localStorage.getItem('user') || '{}')
     );
-
-    const [selectedPicture, setSelectedPicture] = useState(null);
-    const [error, setError] = useState('');
-    const [success, setSuccess] = useState('');
-    const [loading, setLoading] = useState(false);
 
     const [myReports, setMyReports] = useState([]);
     const [reportsLoading, setReportsLoading] = useState(true);
     const [reportsError, setReportsError] = useState('');
 
+    const [selectedPicture, setSelectedPicture] = useState(null);
+    const [uploadError, setUploadError] = useState('');
+    const [uploadSuccess, setUploadSuccess] = useState('');
+    const [uploading, setUploading] = useState(false);
+
+    const [search, setSearch] = useState('');
+
     const profilePictureUrl = user.profile_picture
-        ? `http://localhost:5000/${user.profile_picture}`
+        ? `${API_BASE_URL}/${user.profile_picture}`
         : null;
 
-    // Load reports submitted by the logged-in user
     const loadMyReports = async () => {
         try {
             setReportsLoading(true);
@@ -31,12 +36,14 @@ function Dashboard() {
             const reports = await getReports();
 
             const userReports = reports.filter(
-                (report) => Number(report.user_id) === Number(user.id)
+                report => Number(report.user_id) === Number(user.id)
             );
 
             setMyReports(userReports);
-        } catch (err) {
-            setReportsError(err.message || 'Failed to load your reports.');
+        } catch (error) {
+            setReportsError(
+                error.message || 'Failed to load your reports.'
+            );
         } finally {
             setReportsLoading(false);
         }
@@ -46,12 +53,41 @@ function Dashboard() {
         loadMyReports();
     }, []);
 
-    // Validate selected profile picture
-    const handlePictureChange = (event) => {
+    const statistics = useMemo(() => ({
+        total: myReports.length,
+        pending: myReports.filter(
+            report => report.status?.toLowerCase() === 'pending'
+        ).length,
+        progress: myReports.filter(
+            report => report.status?.toLowerCase() === 'in_progress'
+        ).length,
+        resolved: myReports.filter(
+            report => report.status?.toLowerCase() === 'resolved'
+        ).length
+    }), [myReports]);
+
+    const filteredReports = useMemo(() => {
+        const keyword = search.trim().toLowerCase();
+
+        if (!keyword) return myReports;
+
+        return myReports.filter(report =>
+            [
+                report.title,
+                report.category_name,
+                report.address,
+                report.status
+            ].some(value =>
+                String(value || '').toLowerCase().includes(keyword)
+            )
+        );
+    }, [myReports, search]);
+
+    const handlePictureChange = event => {
         const file = event.target.files[0];
 
-        setError('');
-        setSuccess('');
+        setUploadError('');
+        setUploadSuccess('');
 
         if (!file) {
             setSelectedPicture(null);
@@ -59,14 +95,14 @@ function Dashboard() {
         }
 
         if (!['image/jpeg', 'image/png'].includes(file.type)) {
-            setError('Only JPG, JPEG and PNG images are allowed.');
+            setUploadError('Only JPG, JPEG and PNG images are allowed.');
             event.target.value = '';
             setSelectedPicture(null);
             return;
         }
 
         if (file.size > 10 * 1024 * 1024) {
-            setError('Image size must not exceed 10 MB.');
+            setUploadError('Image size must not exceed 10 MB.');
             event.target.value = '';
             setSelectedPicture(null);
             return;
@@ -75,45 +111,42 @@ function Dashboard() {
         setSelectedPicture(file);
     };
 
-    // Upload new profile picture
     const handlePictureUpload = async () => {
         if (!selectedPicture) {
-            setError('Please select a profile picture first.');
+            setUploadError('Please select an image first.');
             return;
         }
 
         try {
-            setLoading(true);
-            setError('');
-            setSuccess('');
+            setUploading(true);
+            setUploadError('');
+            setUploadSuccess('');
 
             const result = await updateProfilePicture(selectedPicture);
 
             const updatedUser = {
                 ...user,
-                ...result.data,
+                ...result.data
             };
 
             localStorage.setItem('user', JSON.stringify(updatedUser));
             setUser(updatedUser);
             setSelectedPicture(null);
 
-            const fileInput = document.getElementById('profile-picture-input');
+            const input = document.getElementById('profile-picture-input');
+            if (input) input.value = '';
 
-            if (fileInput) {
-                fileInput.value = '';
-            }
-
-            setSuccess('Profile picture updated successfully.');
-        } catch (err) {
-            setError(err.message || 'Profile picture upload failed.');
+            setUploadSuccess('Profile picture updated successfully.');
+        } catch (error) {
+            setUploadError(
+                error.message || 'Profile picture upload failed.'
+            );
         } finally {
-            setLoading(false);
+            setUploading(false);
         }
     };
 
-    // Delete report
-    const handleDeleteReport = async (reportId) => {
+    const handleDeleteReport = async reportId => {
         const confirmed = window.confirm(
             'Are you sure you want to delete this report? This action cannot be undone.'
         );
@@ -123,101 +156,188 @@ function Dashboard() {
         try {
             await deleteReport(reportId);
 
-            setMyReports((previousReports) =>
-                previousReports.filter(
-                    (report) => report.id !== reportId
-                )
+            setMyReports(previous =>
+                previous.filter(report => report.id !== reportId)
             );
-        } catch (err) {
-            alert(err.message || 'Failed to delete report.');
+        } catch (error) {
+            window.alert(error.message || 'Failed to delete report.');
         }
     };
 
+    const handleLogout = () => {
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        navigate('/login');
+    };
+
+    const getStatusClass = status => {
+        switch (status?.toLowerCase()) {
+            case 'resolved':
+                return 'dashboard-status-resolved';
+            case 'in_progress':
+                return 'dashboard-status-progress';
+            default:
+                return 'dashboard-status-pending';
+        }
+    };
+
+    const getStatusLabel = status => {
+        switch (status?.toLowerCase()) {
+            case 'in_progress':
+                return 'In Progress';
+            case 'resolved':
+                return 'Resolved';
+            case 'pending':
+                return 'Pending';
+            default:
+                return status || 'Pending';
+        }
+    };
+
+    const formatDate = date => {
+        if (!date) return 'N/A';
+
+        const parsedDate = new Date(date);
+
+        return Number.isNaN(parsedDate.getTime())
+            ? 'N/A'
+            : parsedDate.toLocaleDateString('en-GB');
+    };
+
     return (
-        <div className="dashboard-page">
-            <header className="dashboard-header">
-                <Link to="/" className="auth-brand">FixNear</Link>
+        <div className="dashboard-page redesigned-dashboard">
 
-                <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
+            {/* TOP NAVIGATION */}
+            <header className="dashboard-header redesigned-dashboard-header">
+                <Link to="/" className="auth-brand">
+                    FixNear
+                </Link>
+
+                <nav className="dashboard-navigation">
+                    <Link to="/">Home</Link>
+                    <Link to="/report-problem">Report a Problem</Link>
+                    <Link to="/explore-reports">Explore Reports</Link>
                     <Link
-                        to="/change-password"
-                        className="dashboard-logout"
-                        style={{ textDecoration: 'none' }}
+                        to="/dashboard"
+                        className="dashboard-active-link"
                     >
-                        Change Password
+                        My Dashboard
                     </Link>
+                </nav>
 
-                    <button
-                        className="dashboard-logout"
-                        onClick={() => {
-                            localStorage.removeItem('token');
-                            localStorage.removeItem('user');
-                            window.location.href = '/login';
-                        }}
+                <div className="dashboard-header-actions">
+                    <Link
+                        to="/report-problem"
+                        className="primary-button"
                     >
-                        Logout
-                    </button>
+                        + Report Issue
+                    </Link>
                 </div>
             </header>
 
-            <main className="dashboard-content">
-                <p className="section-tag">USER DASHBOARD</p>
+            <main className="dashboard-content redesigned-dashboard-content">
 
-                <h1>Welcome, {user.full_name || 'User'}!</h1>
-
-                <p className="dashboard-description">
-                    Manage your account and keep track of local problems
-                    in your community.
-                </p>
-
-                {/* Profile Information */}
-                <section className="dashboard-profile-section">
-                    <div className="dashboard-profile-image">
-                        {profilePictureUrl ? (
-                            <img
-                                src={profilePictureUrl}
-                                alt="User profile"
-                                onError={(e) => {
-                                    e.currentTarget.style.display = 'none';
-                                }}
-                            />
-                        ) : (
-                            <span>
-                                {user.full_name
-                                    ? user.full_name.charAt(0).toUpperCase()
-                                    : 'U'}
-                            </span>
-                        )}
+                {/* PAGE INTRODUCTION */}
+                <section className="dashboard-introduction">
+                    <div>
+                        <p className="section-tag">MY FIXNEAR</p>
+                        <h1>
+                            Welcome back, {user.full_name || 'User'}.
+                        </h1>
+                        <p className="dashboard-description">
+                            Here's the latest activity across your community reports.
+                        </p>
                     </div>
 
-                    <div className="dashboard-profile-details">
-                        <h2>{user.full_name || 'User'}</h2>
-                        <p>{user.email || 'Email not available'}</p>
-                        <span className="dashboard-role">
-                            {user.role || 'User'}
-                        </span>
-                    </div>
+                    <Link
+                        to="/report-problem"
+                        className="primary-button"
+                    >
+                        + Create New Report
+                    </Link>
                 </section>
 
-                {/* Redesigned Profile Picture Upload */}
-                <section className="dashboard-picture-upload">
-                    <div className="profile-upload-header">
-                        <h3>Update Profile Picture</h3>
-                        <p>Choose a new picture for your FixNear account.</p>
-                    </div>
+                {/* DASHBOARD LAYOUT */}
+                <div className="dashboard-main-layout">
 
-                    <div className="profile-upload-area">
-                        <div className="profile-upload-icon">
-                            <span>↑</span>
+                    {/* PROFILE SIDEBAR */}
+                    <aside className="dashboard-sidebar">
+
+                        <div className="dashboard-sidebar-profile">
+
+                            <div className="dashboard-avatar-wrapper">
+                                <div className="dashboard-profile-image">
+                                    {profilePictureUrl ? (
+                                        <img
+                                            src={profilePictureUrl}
+                                            alt="Profile"
+                                            onError={event => {
+                                                event.currentTarget.style.display = 'none';
+                                            }}
+                                        />
+                                    ) : (
+                                        <span>
+                                            {user.full_name
+                                                ? user.full_name.charAt(0).toUpperCase()
+                                                : 'U'}
+                                        </span>
+                                    )}
+                                </div>
+                            </div>
+
+                            <h2>{user.full_name || 'User'}</h2>
+                            <p>{user.email || 'Email unavailable'}</p>
+
+                            <span className="dashboard-role">
+                                {user.role || 'user'}
+                            </span>
                         </div>
 
-                        <h4>Upload your profile picture</h4>
+                        <div className="dashboard-sidebar-divider" />
 
-                        <p className="profile-upload-description">
-                            JPG or PNG · Maximum 10 MB
-                        </p>
+                        <nav className="dashboard-sidebar-menu">
+                            <a
+                                href="#my-reports"
+                                className="dashboard-sidebar-item active"
+                            >
+                                <span>▦</span>
+                                My Reports
+                            </a>
 
-                        <div className="profile-upload-controls">
+                            <a
+                                href="#profile-settings"
+                                className="dashboard-sidebar-item"
+                            >
+                                <span>◎</span>
+                                Account Settings
+                            </a>
+
+                            <Link
+                                to="/change-password"
+                                className="dashboard-sidebar-item"
+                            >
+                                <span>⚙</span>
+                                Change Password
+                            </Link>
+
+                            <button
+                                type="button"
+                                className="dashboard-sidebar-item dashboard-signout"
+                                onClick={handleLogout}
+                            >
+                                <span>↪</span>
+                                Sign Out
+                            </button>
+                        </nav>
+
+                        {/* PROFILE PICTURE UPLOAD */}
+                        <div
+                            className="dashboard-profile-upload"
+                            id="profile-settings"
+                        >
+                            <h3>Profile Picture</h3>
+                            <p>Update your account photo.</p>
+
                             <label
                                 htmlFor="profile-picture-input"
                                 className="choose-picture-button"
@@ -238,174 +358,205 @@ function Dashboard() {
                                     ? selectedPicture.name
                                     : 'No image selected'}
                             </span>
-                        </div>
 
-                        <button
-                            type="button"
-                            className="primary-button"
-                            onClick={handlePictureUpload}
-                            disabled={!selectedPicture || loading}
-                        >
-                            {loading ? 'Uploading...' : 'Upload Picture'}
-                        </button>
-                    </div>
-
-                    {error && <p className="form-error">{error}</p>}
-                    {success && <p className="form-success">{success}</p>}
-                </section>
-
-                {/* Account Information */}
-                <div className="dashboard-info-grid">
-                    <div className="dashboard-info-card">
-                        <span>Full Name</span>
-                        <h3>{user.full_name || 'Not available'}</h3>
-                    </div>
-
-                    <div className="dashboard-info-card">
-                        <span>Email Address</span>
-                        <h3>{user.email || 'Not available'}</h3>
-                    </div>
-
-                    <div className="dashboard-info-card">
-                        <span>Account Role</span>
-                        <h3>{user.role || 'User'}</h3>
-                    </div>
-
-                    <div className="dashboard-info-card">
-                        <span>Account Created</span>
-                        <h3>
-                            {user.created_at
-                                ? new Date(user.created_at).toLocaleString()
-                                : 'Not available'}
-                        </h3>
-                    </div>
-                </div>
-
-                {/* My Reports Section */}
-                <section className="my-reports-section">
-                    <div className="my-reports-heading">
-                        <div>
-                            <h2>My Reports</h2>
-                            <p>Reports you have submitted to the community.</p>
-                        </div>
-
-                        <Link
-                            to="/report-problem"
-                            className="primary-button"
-                        >
-                            + New Report
-                        </Link>
-                    </div>
-
-                    {reportsLoading ? (
-                        <p>Loading your reports...</p>
-                    ) : reportsError ? (
-                        <p className="form-error">{reportsError}</p>
-                    ) : myReports.length === 0 ? (
-                        <div className="my-reports-empty">
-                            <h3>No reports yet</h3>
-                            <p>
-                                You have not submitted any reports.
-                                Start by reporting a problem in your community.
-                            </p>
-
-                            <Link
-                                to="/report-problem"
-                                className="primary-button"
+                            <button
+                                type="button"
+                                className="primary-button dashboard-upload-button"
+                                onClick={handlePictureUpload}
+                                disabled={!selectedPicture || uploading}
                             >
-                                Report a Problem
-                            </Link>
-                        </div>
-                    ) : (
-                        <>
-                            <p className="my-reports-count">
-                                You have submitted {myReports.length} report(s).
+                                {uploading ? 'Uploading...' : 'Upload Picture'}
+                            </button>
+
+                            {uploadError && (
+                                <p className="form-error">{uploadError}</p>
+                            )}
+
+                            {uploadSuccess && (
+                                <p className="form-success">{uploadSuccess}</p>
+                            )}
+
+                            <p className="dashboard-upload-note">
+                                JPG or PNG · Maximum 10 MB
                             </p>
+                        </div>
 
-                            <div className="my-reports-table-wrapper">
-                                <table className="my-reports-table">
-                                    <thead>
-                                        <tr>
-                                            <th>Report</th>
-                                            <th>Category</th>
-                                            <th>Status</th>
-                                            <th>Date</th>
-                                            <th>Actions</th>
-                                        </tr>
-                                    </thead>
+                    </aside>
 
-                                    <tbody>
-                                        {myReports.map((report) => (
-                                            <tr key={report.id}>
-                                                <td>
-                                                    <strong>{report.title}</strong>
-                                                </td>
+                    {/* MAIN DASHBOARD AREA */}
+                    <div className="dashboard-main-panel">
 
-                                                <td>
-                                                    {report.category_name || 'N/A'}
-                                                </td>
+                        {/* STATISTICS */}
+                        <section className="dashboard-statistics">
 
-                                                <td>
-                                                    <span className={`my-report-status status-${(report.status || 'pending').toLowerCase().replace(/\s+/g, '-')}`}>
-                                                        {report.status || 'Pending'}
-                                                    </span>
-                                                </td>
-
-                                                <td>
-                                                    {report.created_at
-                                                        ? new Date(report.created_at).toLocaleDateString()
-                                                        : 'N/A'}
-                                                </td>
-
-                                                <td>
-                                                    <div className="my-report-actions">
-                                                        <Link to={`/reports/${report.id}`}>
-                                                            View
-                                                        </Link>
-
-                                                        <Link to={`/reports/${report.id}`}>
-                                                            Edit
-                                                        </Link>
-
-                                                        <button
-                                                            type="button"
-                                                            onClick={() => handleDeleteReport(report.id)}
-                                                        >
-                                                            Delete
-                                                        </button>
-                                                    </div>
-                                                </td>
-                                            </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
+                            <div className="dashboard-stat-card">
+                                <div className="dashboard-stat-icon">▥</div>
+                                <div>
+                                    <h2>{statistics.total}</h2>
+                                    <p>Total Reports</p>
+                                </div>
                             </div>
-                        </>
-                    )}
-                </section>
 
-                {/* Dashboard Welcome Card */}
-                <div className="dashboard-welcome-card">
-                    <h2>Make your community better.</h2>
+                            <div className="dashboard-stat-card">
+                                <div className="dashboard-stat-icon pending">◷</div>
+                                <div>
+                                    <h2>{statistics.pending}</h2>
+                                    <p>Pending</p>
+                                </div>
+                            </div>
 
-                    <p>
-                        Found a pothole, drainage issue or another local
-                        problem? Submit a report and help improve your area.
-                    </p>
+                            <div className="dashboard-stat-card">
+                                <div className="dashboard-stat-icon progress">⚙</div>
+                                <div>
+                                    <h2>{statistics.progress}</h2>
+                                    <p>In Progress</p>
+                                </div>
+                            </div>
 
-                    <div className="dashboard-action-links">
-                        <Link to="/report-problem" className="primary-button">
-                            Report a Problem
-                        </Link>
+                            <div className="dashboard-stat-card">
+                                <div className="dashboard-stat-icon resolved">✓</div>
+                                <div>
+                                    <h2>{statistics.resolved}</h2>
+                                    <p>Resolved</p>
+                                </div>
+                            </div>
 
-                        <Link
-                            to="/explore-reports"
-                            className="explore-dashboard-button"
+                        </section>
+
+                        {/* MY REPORTS */}
+                        <section
+                            className="my-reports-section redesigned-my-reports"
+                            id="my-reports"
                         >
-                            Explore Reports
-                        </Link>
+
+                            <div className="my-reports-heading">
+                                <div>
+                                    <h2>My Reports</h2>
+                                    <p>
+                                        Manage and track issues you've submitted.
+                                    </p>
+                                </div>
+
+                                <input
+                                    type="search"
+                                    className="dashboard-report-search"
+                                    placeholder="Search reports..."
+                                    value={search}
+                                    onChange={event => setSearch(event.target.value)}
+                                />
+                            </div>
+
+                            {reportsLoading ? (
+                                <p className="dashboard-table-message">
+                                    Loading your reports...
+                                </p>
+                            ) : reportsError ? (
+                                <p className="form-error dashboard-table-message">
+                                    {reportsError}
+                                </p>
+                            ) : myReports.length === 0 ? (
+                                <div className="my-reports-empty">
+                                    <h3>No reports yet</h3>
+                                    <p>
+                                        You have not submitted any community reports.
+                                    </p>
+                                    <Link
+                                        to="/report-problem"
+                                        className="primary-button"
+                                    >
+                                        Report a Problem
+                                    </Link>
+                                </div>
+                            ) : filteredReports.length === 0 ? (
+                                <div className="my-reports-empty">
+                                    <h3>No matching reports</h3>
+                                    <p>Try another search term.</p>
+                                </div>
+                            ) : (
+                                <>
+                                    <p className="my-reports-count">
+                                        You have submitted {myReports.length} report(s).
+                                    </p>
+
+                                    <div className="my-reports-table-wrapper">
+                                        <table className="my-reports-table redesigned-reports-table">
+                                            <thead>
+                                                <tr>
+                                                    <th>Report</th>
+                                                    <th>Category</th>
+                                                    <th>Date</th>
+                                                    <th>Status</th>
+                                                    <th>Actions</th>
+                                                </tr>
+                                            </thead>
+
+                                            <tbody>
+                                                {filteredReports.map(report => (
+                                                    <tr key={report.id}>
+                                                        <td>
+                                                            <strong>{report.title}</strong>
+                                                            <small>{report.address}</small>
+                                                        </td>
+
+                                                        <td>
+                                                            {report.category_name || 'N/A'}
+                                                        </td>
+
+                                                        <td>
+                                                            {formatDate(
+                                                                report.reported_date ||
+                                                                report.created_at
+                                                            )}
+                                                        </td>
+
+                                                        <td>
+                                                            <span
+                                                                className={`my-report-status ${getStatusClass(report.status)}`}
+                                                            >
+                                                                {getStatusLabel(report.status)}
+                                                            </span>
+                                                        </td>
+
+                                                        <td>
+                                                            <div className="my-report-actions">
+                                                                <Link
+                                                                    to={`/reports/${report.id}`}
+                                                                    title="View report"
+                                                                >
+                                                                    View
+                                                                </Link>
+
+                                                                <Link
+                                                                    to={`/reports/${report.id}`}
+                                                                    title="Edit report"
+                                                                >
+                                                                    Edit
+                                                                </Link>
+
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() =>
+                                                                        handleDeleteReport(report.id)
+                                                                    }
+                                                                >
+                                                                    Delete
+                                                                </button>
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                ))}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </>
+                            )}
+
+                        </section>
+
+                        
                     </div>
                 </div>
+
             </main>
         </div>
     );
