@@ -135,7 +135,33 @@ const updateProfilePicture = async (req, res) => {
     }
 };
 
+// Get all registered users (admin dashboard)
+const getAllUsers = async (req, res) => {
+    try {
+        const result = await pool.query(
+            `SELECT id, full_name, email, role, created_at, profile_picture
+             FROM users
+             ORDER BY created_at DESC`
+        );
+
+        return res.status(200).json({
+            success: true,
+            message: "Users retrieved successfully",
+            data: result.rows
+        });
+
+    } catch (error) {
+        console.error("Get users error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Failed to retrieve users"
+        });
+    }
+};
+
 module.exports = {
     registerUser,
-    updateProfilePicture
+    updateProfilePicture,
+    getAllUsers
 };
