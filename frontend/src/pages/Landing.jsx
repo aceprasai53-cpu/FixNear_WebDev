@@ -10,16 +10,34 @@ function Landing() {
 
     return (
         <div className="landing-page">
-           <header className="landing-header">
-    <a href="/" className="brand">FixNear</a>
+            <header className="landing-header">
+                <a href="/" className="brand">FixNear</a>
 
-    <nav className="dashboard-navigation">
-        <a href="/" className="dashboard-active-link">Home</a>
-        <a href="/explore-reports">Explore Reports</a>
-        <a href="/report-problem">Report a Problem</a>
-        <a href="/dashboard">My Dashboard</a>
-    </nav>
-</header>
+                <nav className="dashboard-navigation">
+                    <a href="/" className="dashboard-active-link">
+                        Home
+                    </a>
+                    <a href="/explore-reports">
+                        Explore Reports
+                    </a>
+                    <a href="/report-problem">
+                        Report a Problem
+                    </a>
+                    <a href="/dashboard">
+                        My Dashboard
+                    </a>
+                </nav>
+
+                <div className="header-actions">
+                    <a href="/login" className="login-link">
+                        Login
+                    </a>
+                    <a href="/register" className="signup-button">
+                        Register
+                    </a>
+                </div>
+            </header>
+
             <main>
                 <section className="hero-section" id="home">
                     <div className="hero-content">
@@ -42,7 +60,10 @@ function Landing() {
                             <a href="/register" className="primary-button">
                                 Report a Problem
                             </a>
-                            <a href="#how-it-works" className="secondary-button">
+                            <a
+                                href="#how-it-works"
+                                className="secondary-button"
+                            >
                                 Learn How It Works
                             </a>
                         </div>
@@ -59,7 +80,9 @@ function Landing() {
                                     <h3>Explore Local Issues</h3>
                                     <p>Sample community map</p>
                                 </div>
-                                <span className="map-location">Kathmandu</span>
+                                <span className="map-location">
+                                    Kathmandu
+                                </span>
                             </div>
 
                             <div className="map-area">
@@ -119,7 +142,9 @@ function Landing() {
 
                 <section className="how-section" id="how-it-works">
                     <div className="section-heading">
-                        <p className="section-tag">SIMPLE AND TRANSPARENT</p>
+                        <p className="section-tag">
+                            SIMPLE AND TRANSPARENT
+                        </p>
                         <h2>How FixNear Works</h2>
                         <p>
                             Follow three simple steps to report and track
